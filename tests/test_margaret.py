@@ -136,3 +136,36 @@ def test_model_can_raise_distress_and_script_covers_failure(monkeypatch):
 def test_rate_limit():
     codes = [client.post("/api/start").status_code for _ in range(61)]
     assert codes[-1] == 429 and set(codes[:-1]) == {200}
+
+
+def test_claude_request_and_answer(monkeypatch):
+    """The real SDK sends a real request to a fake API on this machine."""
+    import http.server, json, threading
+    import anthropic
+    from app.brain import Brain
+    from app.mood import Mood
+    seen, reply = [], {"text": '{"student_distressed": false, "reply": "Not today, dear."}', "stop": "end_turn"}
+
+    class Api(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            seen.append((json.loads(self.rfile.read(int(self.headers["content-length"]))), self.headers.get("anthropic-beta")))
+            body = json.dumps({"id": "m", "type": "message", "role": "assistant", "model": "x", "stop_reason": reply["stop"], "stop_sequence": None,
+                               "content": [{"type": "text", "text": reply["text"]}],
+                               "usage": {"input_tokens": 1000, "output_tokens": 100, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}}).encode()
+            self.send_response(200); self.send_header("content-type", "application/json"); self.send_header("content-length", str(len(body))); self.end_headers(); self.wfile.write(body)
+        def log_message(self, *a): pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), Api)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    b = Brain()
+    b.client = anthropic.Anthropic(api_key="test", base_url=f"http://127.0.0.1:{srv.server_port}", max_retries=0)
+    mood, heard = Mood(), listen("You must have a shower")
+    mood.feel(heard)
+    line, cost = b.speak([("Hello", "[state] x", "Oh, hello.")], heard, mood)
+    assert line.reply == "Not today, dear." and 0 < cost < 0.02
+    sent, _ = seen[0]
+    assert [m["role"] for m in sent["messages"]] == ["user", "assistant", "user", "assistant", "user"]
+    assert "may_agree=no" in sent["messages"][-1]["content"] and "forceful" in sent["messages"][-1]["content"]
+    reply.update(stop="refusal")
+    assert b.speak([], heard, mood)[0] is None      # falls back to the hand-written lines
+    srv.shutdown()

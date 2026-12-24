@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><title>Margaret: design note</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Young+Serif&display=swap" rel="stylesheet">
+<style>@page{size:A4;margin:0}body{margin:0;padding:13mm 16mm 0;font:9.7pt/1.42 "Atkinson Hyperlegible Next",sans-serif;color:#2f2230}h1,h2{font-family:"Young Serif";font-weight:400;color:#4a2d45;margin:0}h1{font-size:23pt}h2{font-size:12.5pt;margin:10px 0 3px}p{margin:0 0 4px}ul{margin:0;padding-left:15px}li{margin-bottom:2.5px}.top{display:flex;justify-content:space-between;align-items:end;border-bottom:3px solid #e0aa3e;padding-bottom:7px;margin-bottom:4px}.top p{margin:0;text-align:right;font-size:8.8pt}table{border-collapse:collapse;width:100%;margin:4px 0 5px}td,th{text-align:left;padding:3px 8px 3px 0;border-bottom:1px solid #ddd3da;vertical-align:top}th{font-size:8.8pt;color:#6d5c6b}a{color:#4a2d45}</style>
+<div class="top"><h1>A visit with Margaret</h1><p>Arya Dubey · design note<br><a href="https://margaret.aryadubey.tech">margaret.aryadubey.tech</a> · <a href="https://github.com/aryadubey1/margaret">github.com/aryadubey1/margaret</a></p></div>
+<h2>Design choices</h2>
+<ul>
+<li><b>Code decides how Margaret feels, not the language model.</b> Each thing the student says is read for signals: an order, a rush, a correction, a real choice, privacy, warmth. These move a trust score. She can only agree when trust is high, she was asked, and she has been offered privacy or comfort. Two students who behave the same way are treated alike, and nobody can argue her into a yes.</li>
+<li><b>Trust falls faster than it grows.</b> "Please, you have to, thank you" still counts as an order. An apology helps, slowly.</li>
+<li><b>Safety comes first and stands alone.</b> Distress is checked before anything else, with plain rules that work even if every outside service is down. The software then says it is not Margaret, in a different voice, and sends the student to a trainer. Talk of self-harm ends the session and gives Lifeline's number.</li>
+<li><b>A kind "not today" is a good result.</b> The feedback says so. Otherwise the tool would teach students to push.</li>
+<li><b>No score on screen during the visit.</b> Students read her face and words, as they would in a real room.</li>
+<li><b>Voices stay on our server.</b> Speech recognition and her voice are open models we host. Recordings are not kept, and the conversation is deleted once feedback is shown.</li>
+</ul>
+<h2>What is running today</h2>
+<p>The live demo uses Margaret's hand-written lines, picked by what was said, how she feels and what she has been promised. The Claude path (one call per turn, inside the same trust limits, with the hand-written lines as backup) is built and tested with a stand-in model. It has not yet been run on the live API, because the demo has no paid key.</p>
+<h2>Limitations</h2>
+<ul>
+<li>With hand-written lines she can miss an unusual question, and says she lost the thread. That suits her, but only up to a point.</li>
+<li>The tone rules know common English phrases. They read words, not tone of voice, and will miss sarcasm and some indirect pressure or distress. A trainer should always be nearby.</li>
+<li>Expect about four to six seconds between speaking and her reply, most of it speech recognition on a small two-core server. A few students at once is its limit.</li>
+<li>Accents have not been tested with real students. The feedback has not been reviewed by an aged-care trainer.</li>
+</ul>
+<h2>Cost per session (about 12 turns)</h2>
+<table><tr><th>Part</th><th>Today</th><th>With Claude Opus 5.6 (estimate)</th><th>With Claude Haiku 5.5 (estimate)</th></tr>
+<tr><td>Speech in and out</td><td>$0, own server</td><td>$0, own server</td><td>$0, own server</td></tr>
+<tr><td>Margaret's words and feedback</td><td>$0</td><td>about $0.10 to $0.15</td><td>under $0.01</td></tr></table>
+<p>The estimate assumes about 2,000 tokens in and 200 out per turn at list prices ($4 / $20 and $0.10 / $0.50 per million). A daily cap on calls stops a runaway bill.</p>
+<h2>Next steps</h2>
+<ul>
+<li>Run the Claude path with a key, and compare models on the same set of test conversations before choosing one.</li>
+<li>Sit down with one or two aged-care trainers to correct the signals, the wording and the feedback.</li>
+<li>Read pace and volume from the audio, so a rushed voice counts as well as rushed words.</li>
+<li>Add residents and situations: refusing medicine, wanting to go home, a hearing loss.</li>
+<li>Give trainers a view of progress over time, with the student's agreement.</li>
+</ul>
