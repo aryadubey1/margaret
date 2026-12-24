@@ -241,3 +241,14 @@ class Script:
         if heard.tone == "respectful":
             return said("warm")
         return said("other")
+
+
+def all_lines() -> list[str]:
+    """Every line that does not depend on the student's name."""
+    lines = []
+    for v in LINES.values():
+        for group in (v.values() if isinstance(v, dict) else [v]):
+            lines += group
+    lines += [a.replace("{promise}", p) for a in AGREE for p in PROMISE.values()] + AFTER_AGREE
+    lines += ["I may have said this already.", "A minute ago you said it was up to me."]
+    return [l.replace("{name}", "") for l in lines if "{plain}" not in l]

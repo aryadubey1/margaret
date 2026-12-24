@@ -16,9 +16,10 @@ from .brain import Brain, state_line
 from .listening import listen
 from .mood import Mood
 from .persona import DISTRESS_MESSAGE, HARM_MESSAGE, OPENING
-from .scripted import Script
+from .scripted import Script, all_lines
 
 logging.basicConfig(level=logging.INFO)
+RESUME = "Hello again. Take your time. I'm not going anywhere."
 MAX_TURNS, KEEP_SECONDS = 40, 3600
 
 
@@ -40,10 +41,18 @@ hits: dict[str, deque] = defaultdict(deque)
 brain = Brain()
 
 
+def warm_up():
+    voice.load()
+    voice.prepare([OPENING, RESUME, *all_lines()])
+    for text in (DISTRESS_MESSAGE, HARM_MESSAGE):   # the pause must never be slow
+        for part in voice.sentences(text):
+            voice.say(part, "trainer")
+
+
 @asynccontextmanager
 async def lifespan(_):
     if os.getenv("VOICE", "on") == "on":
-        threading.Thread(target=voice.load, daemon=True).start()
+        threading.Thread(target=warm_up, daemon=True).start()
     yield
 
 
@@ -159,8 +168,7 @@ def resume(sid: str):
     if s.stopped:
         raise HTTPException(409, "This session has stopped. Please talk to your trainer.")
     s.paused = False
-    text = "Hello again. Take your time. I'm not going anywhere."
-    return {"reply": text, "speech": speech(s, text), "mood": s.mood.band, "trust": s.mood.trust}
+    return {"reply": RESUME, "speech": speech(s, RESUME), "mood": s.mood.band, "trust": s.mood.trust}
 
 
 @app.get("/api/{sid}/say")

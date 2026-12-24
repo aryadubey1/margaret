@@ -27,7 +27,7 @@ class Mood:
 
     @property
     def band(self) -> str:
-        if self.trust < 25:
+        if self.trust < 30:
             return "upset"
         if self.trust < 50:
             return "wary"
