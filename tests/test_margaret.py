@@ -169,3 +169,19 @@ def test_claude_request_and_answer(monkeypatch):
     reply.update(stop="refusal")
     assert b.speak([], heard, mood)[0] is None      # falls back to the hand-written lines
     srv.shutdown()
+
+
+@pytest.mark.parametrize("intro", ["My name is Daniel there's no rush.", "I'm Daniel, I'm one of the carers.", "Hi, i'm Daniel"])
+def test_name_as_speech_recognition_writes_it(intro):
+    _, r = play([intro, "Do you remember my name?"])
+    assert "Daniel" in r[1]["reply"]
+
+
+def test_sorry_is_not_a_name():
+    _, r = play(["I'm Sorry Margaret", "Do you remember my name?"])
+    assert "Sorry" not in r[1]["reply"].replace("I'm sorry", "")
+
+
+def test_a_choice_about_the_shower_is_not_about_tea():
+    _, r = play(["Would you like a shower now or after your tea? It's up to you."])
+    assert "cup of tea" not in r[0]["reply"]

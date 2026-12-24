@@ -11,7 +11,7 @@ from .listening import Heard, HARD
 GAIN = {"asking": 5, "choice": 7, "empathy": 6, "privacy": 7, "comfort": 6, "explaining": 5, "backing_off": 7, "patience": 6, "interest": 5}
 LOSS = {"forceful": 16, "rushed": 10, "undignified": 18, "correcting": 9}
 
-NAME = re.compile(r"\b(?:my name is|my name's|i'?m|i am|call me|this is)\s+([A-Z][a-z]{1,15})\b")
+NAME = re.compile(r"\b(?i:my name is|my name's|i'?m|i am|call me|this is)\s+([A-Z][a-z]{1,15})\b")
 NOT_NAMES = {"Sorry", "Here", "Just", "Going", "Not", "Sure", "Margaret", "Really", "So", "Your", "The", "A", "Very", "Glad", "Happy", "Afraid", "From", "Busy", "Late", "Running"}
 
 

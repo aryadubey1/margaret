@@ -226,6 +226,8 @@ class Script:
         if "comfort" in s:
             warm = re.search(r"\b(warm|heat)", text, re.I)
             return said("steady" if STEADY.search(text) and not warm else "comfort")
+        if SHOWER.search(text) and "choice" in s:
+            return said("shower" if mood.band == "upset" else "choice")
         if TOPICS["tea"].search(text):
             return said("tea")
         if "choice" in s and mood.band != "upset":
